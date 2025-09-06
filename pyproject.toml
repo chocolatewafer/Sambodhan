@@ -5,8 +5,11 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "celery>=5.5.3",
     "django>=5.2.5",
+    "django-cors-headers>=4.7.0",
     "django-filter>=25.1",
+    "django-oauth-toolkit>=3.0.1",
     "djangorestframework>=3.16.1",
     "fastapi[standard]>=0.116.1",
     "markdown>=3.8.2",
@@ -14,5 +17,6 @@ dependencies = [
     "mkdocs-material>=9.6.16",
     "pre-commit>=4.3.0",
     "pytest>=8.4.1",
+    "redis>=6.4.0",
     "requests>=2.32.4",
 ]
