@@ -37,9 +37,7 @@ Active hooks include:
     -    end-of-file-fixer
     -    check-yaml
     -    check-added-large-files
-    -    black
-    -    isort
-    -    flake8
+    -    ruff (max line length is 120)
     -    uv-lock
 
 
