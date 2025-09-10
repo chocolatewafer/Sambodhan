@@ -1,10 +1,76 @@
+"""
+Django models for User
+"""
+
+import re
 import uuid
 
-from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
+from django.contrib.auth.models import (
+    AbstractBaseUser,
+    BaseUserManager,
+    PermissionsMixin,
+)
 from django.db import models
 
 
+class UserManager(BaseUserManager):
+    """
+    User manager Class provides method for the Class user
+    """
+
+    def validate_password(self, password, confirm_password):
+        """
+        Validate password and strength and confirmation
+        """
+        if password != confirm_password:
+            raise ValueError("Passwords do not match!")
+
+        whitespace = r"^(?=.*\s"
+        if re.match(whitespace, password):
+            raise ValueError("Password should not contain whitespace!")
+
+        pattern = r"^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+])(.{8,20})$"
+        if not re.match(pattern, password):
+            raise ValueError(
+                "Password must be at least 7 characters long, "
+                "contain 1 uppercase letter, 1 number, and 1 special character."
+            )
+
+    def create_user(
+        self,
+        national_id,
+        phone_number,
+        password=None,
+        confirm_password=None,
+        role="CITIZEN",
+        **extra_fields,
+    ):
+        """
+        User Manager method to create new users
+        """
+        if not national_id or not phone_number:
+            raise ValueError("National ID and Phone Number are required")
+
+        if not password:
+            raise ValueError("Password is required for user creation")
+
+        self.validate_password(password, confirm_password)
+
+        user = self.model(
+            national_id=national_id,
+            phone_number=phone_number,
+            role=role,
+            **extra_fields,
+        )
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+
 class User(AbstractBaseUser, PermissionsMixin):
+    """
+    Custom User class
+    """
 
     ROLE_CHOICES = (("CITIZEN", "Citizen"), ("EMPLOYEE", "Employee"))
 
@@ -16,7 +82,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_verified = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
 
-    # objects = UserManager()
+    objects = UserManager()
     USERNAME_FIELD = "national_id"
     REQUIRED_FIELDS = ["phone_number"]
 
