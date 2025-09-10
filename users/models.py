@@ -15,7 +15,11 @@ from django.db import models
 
 class UserManager(BaseUserManager):
     """
-    User manager Class provides method for the Class user
+    User manager Class provides methods for the Class user:
+        - validate_password
+        - create_user
+        - create_employee
+        - create_superuser
     """
 
     def validate_password(self, password, confirm_password):
