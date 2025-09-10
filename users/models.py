@@ -25,7 +25,7 @@ class UserManager(BaseUserManager):
         if password != confirm_password:
             raise ValueError("Passwords do not match!")
 
-        whitespace = r"^(?=.*\s"
+        whitespace = r"^(?=.*\s)"
         if re.match(whitespace, password):
             raise ValueError("Password should not contain whitespace!")
 
