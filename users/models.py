@@ -58,6 +58,7 @@ class UserManager(BaseUserManager):
         if not password:
             raise ValueError("Password is required for user creation")
 
+        # TODO: validate id if exists in national database
         self.validate_password(password, confirm_password)
 
         user = self.model(
