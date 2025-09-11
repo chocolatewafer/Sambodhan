@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "users",
     "oauth2_provider",
+    "grievance",
 ]
 
 MIDDLEWARE = [
