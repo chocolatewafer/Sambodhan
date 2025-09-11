@@ -71,6 +71,27 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
+    def create_employee(
+        self,
+        national_id,
+        phone_number,
+        password=None,
+        confirm_password=None,
+        **extra_fields,
+    ):
+        """
+        Create an employee (staff) user
+        """
+        extra_fields.setdefault("is_staff", True)
+        return self.create_user(
+            national_id=national_id,
+            phone_number=phone_number,
+            password=password,
+            confirm_password=confirm_password,
+            role="EMPLOYEE",
+            **extra_fields,
+        )
+
 
 class User(AbstractBaseUser, PermissionsMixin):
     """
