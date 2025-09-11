@@ -92,6 +92,34 @@ class UserManager(BaseUserManager):
             **extra_fields,
         )
 
+    def create_superuser(
+        self,
+        national_id,
+        phone_number,
+        password=None,
+        confirm_password=None,
+        **extra_fields,
+    ):
+        """
+        Create a superuser (system admin)
+        """
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+
+        if extra_fields.get("is_staff") is not True:
+            raise ValueError("Superuser must have is_staff=True.")
+        if extra_fields.get("is_superuser") is not True:
+            raise ValueError("Superuser must have is_superuser=True.")
+
+        return self.create_user(
+            national_id=national_id,
+            phone_number=phone_number,
+            password=password,
+            confirm_password=confirm_password,
+            role="EMPLOYEE",  # superuser -> employee with elevated privileges
+            **extra_fields,
+        )
+
 
 class User(AbstractBaseUser, PermissionsMixin):
     """
