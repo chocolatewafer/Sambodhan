@@ -74,6 +74,7 @@ class UserManager(BaseUserManager):
     def create_employee(
         self,
         national_id,
+        employee_id,
         phone_number,
         password=None,
         confirm_password=None,
@@ -82,12 +83,16 @@ class UserManager(BaseUserManager):
         """
         Create an employee (staff) user
         """
+        if not employee_id:
+            raise ValueError("Employee ID is required for employees")
+
         extra_fields.setdefault("is_staff", True)
         return self.create_user(
             national_id=national_id,
             phone_number=phone_number,
             password=password,
             confirm_password=confirm_password,
+            employee_id=employee_id,
             role="EMPLOYEE",
             **extra_fields,
         )
@@ -129,7 +134,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     ROLE_CHOICES = (("CITIZEN", "Citizen"), ("EMPLOYEE", "Employee"))
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    national_id = models.CharField(max_length=20, unique=True)
+    national_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    employee_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
     phone_number = models.CharField(max_length=10, unique=True)
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="CITIZEN")
     is_active = models.BooleanField(default=True)
