@@ -42,8 +42,9 @@ class UserManager(BaseUserManager):
 
     def create_user(
         self,
-        national_id,
-        phone_number,
+        national_id=None,
+        phone_number=None,
+        employee_id=None,
         password=None,
         confirm_password=None,
         role="CITIZEN",
@@ -52,8 +53,13 @@ class UserManager(BaseUserManager):
         """
         User Manager method to create new users
         """
-        if not national_id or not phone_number:
-            raise ValueError("National ID and Phone Number are required")
+        if not phone_number:
+            raise ValueError("Phone Number is required")
+
+        if role == "CITIZEN" and not national_id:
+            raise ValueError("National ID is required for citizens")
+        if role == "EMPLOYEE" and not employee_id:
+            raise ValueError("Employee ID is required for employees")
 
         if not password:
             raise ValueError("Password is required for user creation")
@@ -63,6 +69,7 @@ class UserManager(BaseUserManager):
 
         user = self.model(
             national_id=national_id,
+            employee_id=employee_id,
             phone_number=phone_number,
             role=role,
             **extra_fields,
@@ -73,11 +80,11 @@ class UserManager(BaseUserManager):
 
     def create_employee(
         self,
-        national_id,
         employee_id,
         phone_number,
         password=None,
         confirm_password=None,
+        national_id=None,
         **extra_fields,
     ):
         """
@@ -89,20 +96,21 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault("is_staff", True)
         return self.create_user(
             national_id=national_id,
+            employee_id=employee_id,
             phone_number=phone_number,
             password=password,
             confirm_password=confirm_password,
-            employee_id=employee_id,
             role="EMPLOYEE",
             **extra_fields,
         )
 
     def create_superuser(
         self,
-        national_id,
+        employee_id,
         phone_number,
         password=None,
         confirm_password=None,
+        national_id=None,
         **extra_fields,
     ):
         """
@@ -118,6 +126,7 @@ class UserManager(BaseUserManager):
 
         return self.create_user(
             national_id=national_id,
+            employee_id=employee_id,
             phone_number=phone_number,
             password=password,
             confirm_password=confirm_password,
@@ -143,8 +152,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(default=False)
 
     objects = UserManager()
-    USERNAME_FIELD = "national_id"
-    REQUIRED_FIELDS = ["phone_number"]
+    USERNAME_FIELD = "phone_number"
+    REQUIRED_FIELDS = ["national_id"]
 
     def __str__(self):
         return f"User with role: ({self.role})"
